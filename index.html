@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="theme-color" content="#111827">
-	<title>Flip 7 Tracker</title>
+	<title>Flip 7 Tracker v1.1</title>
 	<style>
 		:root {
 			color-scheme: dark;
@@ -222,7 +222,8 @@
 <body>
 	<div class="app-shell">
 		<header>
-			<h1>Flip 7 Tracker</h1>
+			<h1>Flip 7 Tracker v1.1</h1>
+			<p><a href="patchnotes.html">Patch Notes</a></p>
 		</header>
 
 		<main id="app" aria-live="polite"></main>
@@ -315,8 +316,8 @@
 									<input class="setup-name" type="text" maxlength="24" autocomplete="off" placeholder="Enter a name" value="${escapeHtml(player.name)}" aria-label="Player ${index + 1} name">
 								</label>
 								<label>Color
-									<select class="setup-color" aria-label="Player ${index + 1} color">
-										${COLORS.map((color) => `<option value="${color.value}" ${player.color === color.value ? "selected" : ""} ${usedColors.includes(color.value) && player.color !== color.value ? "disabled" : ""}>${color.name}${usedColors.includes(color.value) && player.color !== color.value ? " (selected)" : ""}</option>`).join("")}
+									<select class="setup-color" aria-label="Player ${index + 1} color" style="color:${COLORS.find((color) => color.value === player.color)?.value ?? COLORS[0].value}">
+										${COLORS.map((color) => `<option value="${color.value}" style="color:${color.value}" ${player.color === color.value ? "selected" : ""} ${usedColors.includes(color.value) && player.color !== color.value ? "disabled" : ""}>${color.name}${usedColors.includes(color.value) && player.color !== color.value ? " (selected)" : ""}</option>`).join("")}
 									</select>
 								</label>
 								<button class="button button-quiet remove-player" type="button" aria-label="Remove player ${index + 1}" ${setupPlayers.length <= 2 ? "disabled" : ""}>×</button>
@@ -400,7 +401,7 @@
 									<span class="color-dot" style="background:${escapeHtml(player.color)}" aria-hidden="true"></span>
 									<span class="score-name">${escapeHtml(player.name)}</span>
 								</span>
-								<input class="round-score" data-player-id="${escapeHtml(player.id)}" type="number" step="1" inputmode="numeric" ${isEditable ? "required" : "disabled"} value="${round.scores[player.id] ?? ""}" aria-label="${escapeHtml(player.name)} points for round ${roundIndex + 1}">
+								<input class="round-score" data-player-id="${escapeHtml(player.id)}" type="number" min="0" step="1" inputmode="numeric" ${isEditable ? "required" : "disabled"} value="${round.scores[player.id] ?? ""}" aria-label="${escapeHtml(player.name)} points for round ${roundIndex + 1}">
 							</label>
 						`).join("")}
 					</div>
@@ -500,7 +501,7 @@
 				const inputs = [...app.querySelectorAll(".round-score")];
 				const invalid = inputs.find((input) => input.value === "" || !input.checkValidity());
 				if (invalid) {
-					statusMessage("Enter a score for every player to finish the round.");
+					statusMessage("Enter a score of 0 or higher for every player to finish the round.");
 					invalid.focus();
 					invalid.reportValidity();
 					return;

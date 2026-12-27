@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="theme-color" content="#0b1e3b">
+	<title>Patch Notes | Flip 7 Tracker</title>
+	<style>
+		:root {
+			color-scheme: dark;
+			font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			background: #0b1e3b;
+			color: #f8fafc;
+			--muted: #9ca3af;
+			--line: #374151;
+		}
+
+		* { box-sizing: border-box; }
+		body { min-height: 100vh; margin: 0; }
+
+		.page {
+			width: min(100% - 28px, 760px);
+			margin: 0 auto;
+			padding: 28px 0 56px;
+		}
+
+		header { margin-bottom: 24px; text-align: center; }
+		h1 { margin: 0; font-size: clamp(2rem, 8vw, 3rem); letter-spacing: -.05em; }
+		header p { margin: 8px 0 0; color: var(--muted); }
+		a:focus-visible {
+			outline: 3px solid rgb(251 191 36 / 55%);
+			outline-offset: 2px;
+		}
+
+		.panel {
+			padding: 20px;
+			border: 1px solid var(--line);
+			border-radius: 0;
+			background: rgb(31 41 55 / 92%);
+			box-shadow: 0 18px 50px rgb(0 0 0 / 18%);
+		}
+
+		.patch-notes {
+			margin: 0;
+			font: inherit;
+			line-height: 1.7;
+			white-space: pre-wrap;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+		}
+	</style>
+</head>
+<body>
+	<main class="page">
+		<header>
+			<h1>Patch Notes</h1>
+			<p><a href="index.html">Back to Tracker</a></p>
+		</header>
+
+		<section class="panel">
+			<pre class="patch-notes">
+
+Version 1.1
+- Added a version tracker
+- Fixed bug with improper math
+- Fixed bug/added message for invalid input
+- Removed Ability to put invalid values
+- Added color preview in input field
+- Removed ability to input negative values
+
+Version 1.0
+- launch version! :)
+
+
+</pre>
+		</section>
+	</main>
+</body>
+</html>
