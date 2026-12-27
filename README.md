@@ -4,8 +4,14 @@ A mobile-friendly score tracker for Flip 7.
 
 ## Use
 
-Open `main.html` in a browser. Add 2–7 players, give each player a name and a unique color, and start the game. Enter everyone's points for a round and choose **Finish round** to see the standings. Use the round tabs or arrows to browse scores, and choose **Next round** from the standings dialog to continue. The game ends after the round in which any player's total exceeds 200 points.
+Add up to 7 players with intutive score tracking and active leaderboards
 
-**Play again** starts a fresh game with the same players and colors. **New players** returns to setup. Completed games are listed in Game history.
+1 - enter all players names and designate them a color
+2 - add that rounds points only. E.g. if round 1 you gained 10 points and 2 you gained 15, only put 15 points into round 2, the tracker handles the addition
+3 - click "finish round" in which a leaderboard will appear
+4 - next round to continue
 
-The active game and game history are saved in the browser's local storage on the current device. Clearing that browser storage removes the saved games.
+the game will proceed until someone reaches or surpasses 200 points 
+
+the site will (attempt) to track your game history even when you close out
+

@@ -42,7 +42,7 @@
 		.panel {
 			padding: 20px;
 			border: 1px solid var(--line);
-			border-radius: 20px;
+			border-radius: 0;
 			background: rgb(31 41 55 / 92%);
 			box-shadow: 0 18px 50px rgb(0 0 0 / 18%);
 		}
@@ -66,7 +66,7 @@
 			gap: 10px;
 			padding: 14px;
 			border: 1px solid var(--line);
-			border-radius: 14px;
+			border-radius: 0;
 			background: #172131;
 		}
 
@@ -77,7 +77,7 @@
 			margin-top: 6px;
 			padding: 10px 12px;
 			border: 1px solid #4b5563;
-			border-radius: 10px;
+			border-radius: 0;
 			background: #111827;
 			color: #f9fafb;
 		}
@@ -95,7 +95,7 @@
 			gap: 8px;
 			padding: 10px 16px;
 			border: 1px solid transparent;
-			border-radius: 11px;
+			border-radius: 0;
 			background: #374151;
 			color: #f9fafb;
 			font-weight: 800;
@@ -132,7 +132,7 @@
 			min-width: 78px;
 			padding: 9px 12px;
 			border: 1px solid var(--line);
-			border-radius: 10px;
+			border-radius: 0;
 			background: #111827;
 			color: #d1d5db;
 			font-weight: 700;
@@ -150,7 +150,7 @@
 			gap: 14px;
 			padding: 12px;
 			border: 1px solid var(--line);
-			border-radius: 12px;
+			border-radius: 0;
 			background: #172131;
 		}
 
@@ -170,7 +170,7 @@
 			gap: 12px;
 			padding: 11px 12px;
 			border: 1px solid var(--line);
-			border-radius: 11px;
+			border-radius: 0;
 			background: #172131;
 		}
 
@@ -179,7 +179,7 @@
 		details.history { margin-top: 16px; border-top: 1px solid var(--line); }
 		details.history summary { padding: 18px 0 8px; cursor: pointer; font-weight: 800; }
 		.history-list { display: grid; gap: 10px; margin-top: 10px; }
-		.history-card { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #172131; }
+		.history-card { padding: 14px; border: 1px solid var(--line); border-radius: 0; background: #172131; }
 		.history-card p { margin: 5px 0 0; color: var(--muted); font-size: .85rem; }
 		.history-card ol { margin: 10px 0 0; padding-left: 22px; }
 		.history-card li { margin: 4px 0; color: #d1d5db; font-size: .9rem; }
@@ -189,7 +189,7 @@
 			max-height: min(85vh, 700px);
 			padding: 22px;
 			border: 1px solid #4b5563;
-			border-radius: 20px;
+			border-radius: 0;
 			background: #1f2937;
 			color: #f9fafb;
 			box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
@@ -201,7 +201,7 @@
 		.dialog-actions .button-primary { flex: 1; }
 		@media (max-width: 520px) {
 			.app-shell { width: min(100% - 20px, 760px); padding-top: 22px; }
-			.panel { padding: 16px; border-radius: 16px; }
+			.panel { padding: 16px; border-radius: 0; }
 			.player-row { grid-template-columns: minmax(0, 1fr) 42px; }
 			.player-row label:nth-child(2) { grid-column: 1; }
 			.player-row .remove-player { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
@@ -368,7 +368,7 @@
 			const roundIndex = game.currentRound;
 			const isEditable = !game.ended && roundIndex === game.rounds.length - 1 && !round.finished;
 			const totalRounds = game.rounds.length;
-			const overLimitPlayer = game.ended ? playerTotals(game).find((player) => player.total > 200) : null;
+			const overLimitPlayer = game.ended ? playerTotals(game).find((player) => player.total >= 200) : null;
 			return `
 				<section class="panel" aria-labelledby="game-title">
 					<div class="game-topline">
@@ -392,7 +392,7 @@
 						<button class="button button-quiet" id="next-round-nav-button" type="button" aria-label="Next round" ${roundIndex >= game.rounds.length - 1 ? "disabled" : ""}>→</button>
 					</nav>
 					<h3 class="round-title">Round ${roundIndex + 1}</h3>
-					${overLimitPlayer ? `<p class="round-caption">${escapeHtml(overLimitPlayer.name)} passed 200 points. Tracking has stopped.</p>` : ""}
+					${overLimitPlayer ? `<p class="round-caption">${escapeHtml(overLimitPlayer.name)} reached ${overLimitPlayer.total} points. Tracking has stopped.</p>` : ""}
 					<div class="score-list">
 						${game.players.map((player) => `
 							<label class="score-row">
@@ -507,7 +507,7 @@
 				}
 				inputs.forEach((input) => { game.rounds[game.currentRound].scores[input.dataset.playerId] = input.valueAsNumber; });
 				game.rounds[game.currentRound].finished = true;
-				const overLimitPlayer = playerTotals(game).find((player) => player.total > 200);
+				const overLimitPlayer = playerTotals(game).find((player) => player.total >= 200);
 				if (overLimitPlayer) {
 					game.ended = true;
 					game.endedAt = new Date().toISOString();
@@ -516,7 +516,7 @@
 				saveData();
 				render();
 				document.querySelector("#dialog-title").textContent = overLimitPlayer
-					? `Game over — ${overLimitPlayer.name} passed 200 points`
+					? `Game over — ${overLimitPlayer.name} reached ${overLimitPlayer.total} points`
 					: `Standings after round ${game.currentRound + 1}`;
 				dialogStandings.innerHTML = standingsMarkup(game);
 				document.querySelector("#next-round-button").textContent = overLimitPlayer ? "Play again" : "Next round";
