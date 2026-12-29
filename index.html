@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="theme-color" content="#111827">
-	<title>Flip 7 Tracker v1.1</title>
+	<title>Flip 7 Tracker v1.2</title>
 	<style>
 		:root {
 			color-scheme: dark;
@@ -222,7 +222,7 @@
 <body>
 	<div class="app-shell">
 		<header>
-			<h1>Flip 7 Tracker v1.1</h1>
+			<h1>Flip 7 Tracker v1.2</h1>
 			<p><a href="patchnotes.html">Patch Notes</a></p>
 		</header>
 
@@ -250,6 +250,16 @@
 			{ name: "Teal", value: "#2dd4bf" },
 			{ name: "Pink", value: "#f472b6" }
 		];
+
+		function colorForIndex(index) {
+			if (index < COLORS.length) return COLORS[index];
+			const hue = (index * 137.508) % 360;
+			return { name: `Color ${index + 1}`, value: `hsl(${hue.toFixed(1)} 70% 65%)` };
+		}
+
+		function availableColors(count) {
+			return Array.from({ length: Math.max(count, COLORS.length) }, (_, index) => colorForIndex(index));
+		}
 
 		const app = document.querySelector("#app");
 		const dialog = document.querySelector("#standings-dialog");
@@ -303,11 +313,12 @@
 
 		function setupMarkup() {
 			const usedColors = setupPlayers.map((player) => player.color);
+			const colorOptions = availableColors(setupPlayers.length);
 			return `
 				<section class="panel" aria-labelledby="setup-title">
 					<div class="panel-heading">
 						<div><h2 id="setup-title">Set up your players</h2></div>
-						<span class="muted">${setupPlayers.length} / 7</span>
+						<span class="muted">${setupPlayers.length} players</span>
 					</div>
 					<div class="player-list">
 						${setupPlayers.map((player, index) => `
@@ -316,8 +327,8 @@
 									<input class="setup-name" type="text" maxlength="24" autocomplete="off" placeholder="Enter a name" value="${escapeHtml(player.name)}" aria-label="Player ${index + 1} name">
 								</label>
 								<label>Color
-									<select class="setup-color" aria-label="Player ${index + 1} color" style="color:${COLORS.find((color) => color.value === player.color)?.value ?? COLORS[0].value}">
-										${COLORS.map((color) => `<option value="${color.value}" style="color:${color.value}" ${player.color === color.value ? "selected" : ""} ${usedColors.includes(color.value) && player.color !== color.value ? "disabled" : ""}>${color.name}${usedColors.includes(color.value) && player.color !== color.value ? " (selected)" : ""}</option>`).join("")}
+									<select class="setup-color" aria-label="Player ${index + 1} color" style="color:${player.color}">
+										${colorOptions.map((color) => `<option value="${color.value}" style="color:${color.value}" ${player.color === color.value ? "selected" : ""} ${usedColors.includes(color.value) && player.color !== color.value ? "disabled" : ""}>${color.name}${usedColors.includes(color.value) && player.color !== color.value ? " (selected)" : ""}</option>`).join("")}
 									</select>
 								</label>
 								<button class="button button-quiet remove-player" type="button" aria-label="Remove player ${index + 1}" ${setupPlayers.length <= 2 ? "disabled" : ""}>×</button>
@@ -325,7 +336,7 @@
 						`).join("")}
 					</div>
 					<div class="setup-actions">
-						<button class="button" id="add-player-button" type="button" ${setupPlayers.length >= 7 ? "disabled" : ""}>＋ Add player</button>
+						<button class="button" id="add-player-button" type="button">＋ Add player</button>
 						<button class="button button-primary" id="start-game-button" type="button">Start game</button>
 					</div>
 					<p class="status" id="status-message" role="status">${escapeHtml(savedData.error || "")}</p>
@@ -469,9 +480,14 @@
 			const button = event.target.closest("button");
 			if (!button) return;
 
-			if (button.id === "add-player-button" && setupPlayers.length < 7) {
+			if (button.id === "add-player-button") {
 				const selected = new Set(setupPlayers.map((player) => player.color));
-				const color = COLORS.find((candidate) => !selected.has(candidate.value));
+				let index = setupPlayers.length;
+				let color = colorForIndex(index);
+				while (selected.has(color.value)) {
+					index++;
+					color = colorForIndex(index);
+				}
 				setupPlayers.push({ name: "", color: color.value });
 				render();
 				app.querySelector(".player-row:last-child .setup-name")?.focus();
