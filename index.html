@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="theme-color" content="#111827">
-	<title>Flip 7 Tracker v1.2</title>
+	<title>Flip 7 Tracker v1.3</title>
 	<style>
 		:root {
 			color-scheme: dark;
@@ -61,7 +61,7 @@
 		.player-list { display: grid; gap: 12px; }
 		.player-row {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr) minmax(130px, .7fr) 42px;
+			grid-template-columns: minmax(0, 1fr) 42px;
 			align-items: end;
 			gap: 10px;
 			padding: 14px;
@@ -71,6 +71,7 @@
 		}
 
 		label { display: block; color: #d1d5db; font-size: .82rem; font-weight: 700; }
+		.setup-player-label { display: flex; align-items: center; gap: 8px; }
 		input, select {
 			width: 100%;
 			min-height: 46px;
@@ -157,7 +158,11 @@
 		.score-player, .standing-player { display: flex; min-width: 0; align-items: center; gap: 10px; }
 		.color-dot { width: 14px; height: 14px; flex: 0 0 14px; border-radius: 50%; }
 		.score-name { overflow-wrap: anywhere; font-weight: 750; }
+		.score-entry { display: grid; gap: 5px; }
+		.score-input-label { display: grid; gap: 5px; color: var(--muted); font-size: .75rem; }
 		.score-row input { margin: 0; text-align: right; }
+		.score-preview { margin: 0; color: var(--muted); font-size: .8rem; text-align: right; }
+		.score-preview-total { color: #fef3c7; font-weight: 850; font-variant-numeric: tabular-nums; }
 		.round-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 16px; }
 		.round-footer .button-primary { flex: 1; }
 		.section-heading { margin: 26px 0 12px; }
@@ -203,8 +208,7 @@
 			.app-shell { width: min(100% - 20px, 760px); padding-top: 22px; }
 			.panel { padding: 16px; border-radius: 0; }
 			.player-row { grid-template-columns: minmax(0, 1fr) 42px; }
-			.player-row label:nth-child(2) { grid-column: 1; }
-			.player-row .remove-player { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+			.player-row .remove-player { grid-column: 2; grid-row: 1; align-self: center; }
 			.game-topline { flex-direction: column; }
 			.game-actions { justify-content: flex-start; }
 			.round-navigation { gap: 5px; }
@@ -222,8 +226,8 @@
 <body>
 	<div class="app-shell">
 		<header>
-			<h1>Flip 7 Tracker v1.2</h1>
-			<p><a href="patchnotes.html">Patch Notes</a></p>
+			<h1>Flip 7 Tracker v1.3</h1>
+			<p><a href="patchnotes.html">Patch Notes</a> · <a href="local-leaderboard.html">Local Leaderboard</a></p>
 		</header>
 
 		<main id="app" aria-live="polite"></main>
@@ -236,6 +240,31 @@
 			<button class="button button-primary" id="next-round-button" type="button">Next round</button>
 		</div>
 	</dialog>
+
+	<template id="setup-template">
+		<section class="panel" aria-labelledby="setup-title">
+			<div class="panel-heading">
+				<div><h2 id="setup-title">Set up your players</h2></div>
+				<span class="muted setup-player-count"></span>
+			</div>
+			<div class="player-list"></div>
+			<div class="setup-actions">
+				<button class="button" id="add-player-button" type="button">＋ Add player</button>
+				<button class="button button-primary" id="start-game-button" type="button">Start game</button>
+			</div>
+			<p class="status" id="status-message" role="status"></p>
+		</section>
+	</template>
+
+	<template id="setup-player-template">
+		<div class="player-row">
+			<label>
+				<span class="setup-player-label"><span class="color-dot" aria-hidden="true"></span><span class="setup-player-number"></span></span>
+				<input class="setup-name" type="text" maxlength="24" autocomplete="off" placeholder="Enter a name">
+			</label>
+			<button class="button button-quiet remove-player" type="button">×</button>
+		</div>
+	</template>
 
 	<script>
 		"use strict";
@@ -255,10 +284,6 @@
 			if (index < COLORS.length) return COLORS[index];
 			const hue = (index * 137.508) % 360;
 			return { name: `Color ${index + 1}`, value: `hsl(${hue.toFixed(1)} 70% 65%)` };
-		}
-
-		function availableColors(count) {
-			return Array.from({ length: Math.max(count, COLORS.length) }, (_, index) => colorForIndex(index));
 		}
 
 		const app = document.querySelector("#app");
@@ -311,37 +336,32 @@
 			}
 		}
 
-		function setupMarkup() {
-			const usedColors = setupPlayers.map((player) => player.color);
-			const colorOptions = availableColors(setupPlayers.length);
-			return `
-				<section class="panel" aria-labelledby="setup-title">
-					<div class="panel-heading">
-						<div><h2 id="setup-title">Set up your players</h2></div>
-						<span class="muted">${setupPlayers.length} players</span>
-					</div>
-					<div class="player-list">
-						${setupPlayers.map((player, index) => `
-							<div class="player-row" data-player-index="${index}">
-								<label>Player ${index + 1}
-									<input class="setup-name" type="text" maxlength="24" autocomplete="off" placeholder="Enter a name" value="${escapeHtml(player.name)}" aria-label="Player ${index + 1} name">
-								</label>
-								<label>Color
-									<select class="setup-color" aria-label="Player ${index + 1} color" style="color:${player.color}">
-										${colorOptions.map((color) => `<option value="${color.value}" style="color:${color.value}" ${player.color === color.value ? "selected" : ""} ${usedColors.includes(color.value) && player.color !== color.value ? "disabled" : ""}>${color.name}${usedColors.includes(color.value) && player.color !== color.value ? " (selected)" : ""}</option>`).join("")}
-									</select>
-								</label>
-								<button class="button button-quiet remove-player" type="button" aria-label="Remove player ${index + 1}" ${setupPlayers.length <= 2 ? "disabled" : ""}>×</button>
-							</div>
-						`).join("")}
-					</div>
-					<div class="setup-actions">
-						<button class="button" id="add-player-button" type="button">＋ Add player</button>
-						<button class="button button-primary" id="start-game-button" type="button">Start game</button>
-					</div>
-					<p class="status" id="status-message" role="status">${escapeHtml(savedData.error || "")}</p>
-				</section>
-			`;
+		function setupView() {
+			const setupTemplate = document.querySelector("#setup-template");
+			const playerTemplate = document.querySelector("#setup-player-template");
+			const section = setupTemplate.content.cloneNode(true).firstElementChild;
+			section.querySelector(".setup-player-count").textContent = `${setupPlayers.length} players`;
+			const playerList = section.querySelector(".player-list");
+
+			setupPlayers.forEach((player, index) => {
+				const row = playerTemplate.content.cloneNode(true).firstElementChild;
+				row.dataset.playerIndex = String(index);
+
+				row.querySelector(".setup-player-number").textContent = `Player ${index + 1}`;
+				row.querySelector(".color-dot").style.background = player.color;
+
+				const nameInput = row.querySelector(".setup-name");
+				nameInput.value = player.name;
+				nameInput.setAttribute("aria-label", `Player ${index + 1} name`);
+
+				const removeButton = row.querySelector(".remove-player");
+				removeButton.setAttribute("aria-label", `Remove player ${index + 1}`);
+				removeButton.disabled = setupPlayers.length <= 2;
+				playerList.append(row);
+			});
+
+			section.querySelector("#status-message").textContent = savedData.error || "";
+			return section;
 		}
 
 		function playerTotals(sourceGame) {
@@ -349,6 +369,15 @@
 				...player,
 				total: sourceGame.rounds.reduce((sum, round) => sum + (round.finished ? Number(round.scores[player.id] || 0) : 0), 0)
 			})).sort((first, second) => second.total - first.total);
+		}
+
+		function projectedTotal(sourceGame, playerId, round) {
+			const completedTotal = sourceGame.rounds.reduce(
+				(sum, item) => sum + (item.finished ? Number(item.scores[playerId] || 0) : 0),
+				0
+			);
+			const pendingScore = round.finished ? 0 : Number(round.scores[playerId] || 0);
+			return completedTotal + (Number.isFinite(pendingScore) ? pendingScore : 0);
 		}
 
 		function standingsMarkup(sourceGame, includeRank = true) {
@@ -407,13 +436,18 @@
 					${overLimitPlayer ? `<p class="round-caption">${escapeHtml(overLimitPlayer.name)} reached ${overLimitPlayer.total} points. Tracking has stopped.</p>` : ""}
 					<div class="score-list">
 						${game.players.map((player) => `
-							<label class="score-row">
+							<div class="score-row">
 								<span class="score-player">
 									<span class="color-dot" style="background:${escapeHtml(player.color)}" aria-hidden="true"></span>
 									<span class="score-name">${escapeHtml(player.name)}</span>
 								</span>
-								<input class="round-score" data-player-id="${escapeHtml(player.id)}" type="number" min="0" step="1" inputmode="numeric" ${isEditable ? "required" : "disabled"} value="${round.scores[player.id] ?? ""}" aria-label="${escapeHtml(player.name)} points for round ${roundIndex + 1}">
-							</label>
+								<div class="score-entry">
+									<label class="score-input-label">Round points
+										<input class="round-score" data-player-id="${escapeHtml(player.id)}" type="number" min="0" step="1" inputmode="numeric" ${isEditable ? "required" : "disabled"} value="${round.scores[player.id] ?? ""}" aria-label="${escapeHtml(player.name)} points for round ${roundIndex + 1}">
+									</label>
+									<p class="score-preview">Projected total: <output class="score-preview-total" data-player-id="${escapeHtml(player.id)}">${projectedTotal(game, player.id, round)}</output></p>
+								</div>
+							</div>
 						`).join("")}
 					</div>
 					${isEditable ? `
@@ -432,8 +466,14 @@
 			`;
 		}
 
+		function stringToFragment(markup) {
+			const template = document.createElement("template");
+			template.innerHTML = markup;
+			return template.content;
+		}
+
 		function render() {
-			app.innerHTML = game ? gameMarkup() : setupMarkup();
+			app.replaceChildren(game ? stringToFragment(gameMarkup()) : setupView());
 		}
 
 		function startGame(players) {
@@ -465,15 +505,11 @@
 			const value = event.target.value === "" ? null : event.target.valueAsNumber;
 			if (value === null || Number.isFinite(value)) {
 				round.scores[event.target.dataset.playerId] = value;
+				app.querySelectorAll(".score-preview-total").forEach((preview) => {
+					preview.textContent = String(projectedTotal(game, preview.dataset.playerId, round));
+				});
 				saveData();
 			}
-		});
-
-		app.addEventListener("change", (event) => {
-			if (!event.target.matches(".setup-color")) return;
-			const index = Number(event.target.closest(".player-row").dataset.playerIndex);
-			setupPlayers[index].color = event.target.value;
-			render();
 		});
 
 		app.addEventListener("click", (event) => {
